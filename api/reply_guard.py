@@ -30,12 +30,13 @@ def review_reply_text(reply_text: str) -> ReplySafetyResult:
         )
 
     reasons: List[str] = []
+    lowered = reply_text.lower()
     policy = _loader.load("reply_policy.yaml", reload=True)
     rules = policy.get("rules", []) if isinstance(policy, dict) else []
     for rule in rules:
         label = rule.get("name", "unknown")
         patterns = rule.get("patterns", [])
-        if any(token in reply_text for token in patterns):
+        if any(str(token).lower() in lowered for token in patterns):
             reasons.append(f"检测到敏感回复内容：{label}")
 
     return ReplySafetyResult(

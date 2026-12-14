@@ -14,6 +14,7 @@ from textwrap import dedent
 from openai import OpenAI
 
 from core.extraction.config import LLMConfig
+from core.privacy.pii_redactor import redact_pii
 from core.state.case_state import ExtractedFields, ReplyDraft
 
 from kb_index import retrieve_chunks
@@ -162,8 +163,8 @@ def _maybe_generate_llm_reply(fields: ExtractedFields, chunk_results: List[dict]
         Customer name: {fields.customer_name or "您好"}
         Issue type: {fields.issue_type}
         Product area: {fields.product_area}
-        Issue summary: {fields.issue_summary}
-        Evidence summary: {fields.evidence_summary}
+        Issue summary: {redact_pii(fields.issue_summary or "", redact_emails=True).text}
+        Evidence summary: {redact_pii(fields.evidence_summary or "", redact_emails=True).text}
 
         Retrieved RAG context:
         {context}

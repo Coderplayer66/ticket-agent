@@ -1,7 +1,7 @@
-version: "1.0"
+version: "1.1"
 description: >
   客户自动回复安全策略。用于拦截带有资金承诺、配置变更、法律措辞、
-  过度承诺等敏感表达的自动回复。
+  过度承诺等敏感表达的自动回复（支持中英文不区分大小写匹配）。
 
 rules:
   - name: refund_commitment
@@ -11,6 +11,10 @@ rules:
       - "返还"
       - "赔偿"
       - "补偿"
+      - "full refund"
+      - "issue a refund"
+      - "reimburse"
+      - "compensation"
 
   - name: config_commitment
     description: "涉及配置修改或账户设置变更"
@@ -18,6 +22,9 @@ rules:
       - "修改配置"
       - "恢复配置"
       - "关闭自动续费"
+      - "change your configuration"
+      - "cancel auto-renew"
+      - "disable auto-renew"
 
   - name: guarantee_language
     description: "回复中出现保证或强承诺措辞"
@@ -26,6 +33,9 @@ rules:
       - "承诺"
       - "一定会"
       - "我们会立即修复"
+      - "we guarantee"
+      - "we promise"
+      - "fix immediately"
 
   - name: legal_language
     description: "涉及法务或合同相关措辞"
@@ -33,3 +43,6 @@ rules:
       - "免责"
       - "责任"
       - "合同"
+      - "legal liability"
+      - "disclaimer"
+      - "breach of contract"

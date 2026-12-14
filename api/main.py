@@ -12,13 +12,14 @@ import os
 import sys
 import time
 import base64
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import List
 
 # Make `core.*` importable when uvicorn is launched from api/.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-# Load .env so os.getenv sees OPENAI_API_KEY / LLM_ENABLED / LLM_MODEL etc.
+# Load .env so os.getenv sees LLM_API_KEY / LLM_ENABLED / LLM_MODEL etc.
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -48,12 +49,7 @@ from decision import (
     product_area_for,
 )
 from kb_retriever import retrieve_rules
-from core.extraction.config import LLMConfig
-from core.extraction.llm_extractor import LLMExtractor
-from core.extraction.merger import ExtractionMerger
 from core.extraction.pdf_extractor import extract_text_from_pdf_bytes
-from core.extraction.rule_extractor import RuleExtractor
-from core.extraction.service import ExtractionService
 
 # Importing the package wires the mock adapters into the registry.
 from core.adapters.registry import create_default_registry
@@ -73,8 +69,6 @@ from core.state.case_state import (
 )
 
 
-app = FastAPI()
-
 _redis_pool = None
 
 
@@ -88,19 +82,20 @@ def _cors_origins() -> list[str]:
     ]
 
 
-@app.on_event("startup")
-async def _on_startup() -> None:
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
     global _redis_pool
     init_db()
     _redis_pool = await get_redis_pool()
+    try:
+        yield
+    finally:
+        if _redis_pool is not None:
+            await _redis_pool.close()
+            _redis_pool = None
 
 
-@app.on_event("shutdown")
-async def _on_shutdown() -> None:
-    global _redis_pool
-    if _redis_pool is not None:
-        await _redis_pool.close()
-        _redis_pool = None
+app = FastAPI(lifespan=_lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -136,13 +131,27 @@ def _is_image(content_type: str, filename: str) -> bool:
     return content_type in _IMAGE_CONTENT_TYPES or ext in _IMAGE_EXTENSIONS
 
 
+MAX_ATTACHMENTS = 5
+MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024  # 10 MB per file
+
+
 async def _parse_attachments(files: List[UploadFile]) -> List[Attachment]:
-    """Read uploaded files. Extract text from PDFs; annotate images for human review."""
+    """Read uploaded files with strict count/size caps. Extract text from PDFs; annotate images."""
+    if len(files) > MAX_ATTACHMENTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Too many attachments (max {MAX_ATTACHMENTS}).",
+        )
     attachments: List[Attachment] = []
     for file in files:
         if not file.filename:
             continue
-        file_bytes = await file.read()
+        file_bytes = await file.read(MAX_ATTACHMENT_BYTES + 1)
+        if len(file_bytes) > MAX_ATTACHMENT_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Attachment '{file.filename}' exceeds 10 MB limit.",
+            )
         ct = file.content_type or "application/octet-stream"
         is_pdf = ct == "application/pdf" or file.filename.lower().endswith(".pdf")
         is_img = _is_image(ct, file.filename)

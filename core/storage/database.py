@@ -23,10 +23,10 @@ os.makedirs(_DB_DIR, exist_ok=True)
 
 
 def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")
+    conn.execute("PRAGMA busy_timeout = 5000")
     return conn
 
 
@@ -34,6 +34,7 @@ def init_db() -> None:
     """Idempotent schema creation. Call once at startup."""
     conn = get_connection()
     try:
+        conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS cases (
                 run_id      TEXT PRIMARY KEY,
@@ -86,8 +87,11 @@ def save_case_state(state_dict: dict) -> None:
     try:
         conn.execute(
             """
-            INSERT OR REPLACE INTO cases (run_id, state_json, created_at, updated_at)
+            INSERT INTO cases (run_id, state_json, created_at, updated_at)
             VALUES (?, ?, ?, ?)
+            ON CONFLICT(run_id) DO UPDATE SET
+                state_json = excluded.state_json,
+                updated_at = excluded.updated_at
             """,
             (run_id, json.dumps(state_dict, ensure_ascii=False, default=str), created_at, now),
         )

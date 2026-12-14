@@ -24,6 +24,7 @@ import yaml
 
 from core.extraction.llm_schema import ExtractionLLMOutput
 from core.extraction.merge_policy import ISSUE_TYPE_ENUM, PRODUCT_AREA_ENUM
+from core.privacy.pii_redactor import redact_pii
 
 
 def _detect_provider(api_key: str, base_url: Optional[str]) -> str:
@@ -183,11 +184,25 @@ class LLMExtractor:
             call_record["error"] = "LLM disabled or missing API key"
             return None, call_record
 
+        # --- redact sensitive PII before external LLM call ---
+        redacted_body = redact_pii(email_text, redact_emails=False)
+        redacted_subject = redact_pii(subject, redact_emails=False)
+        redacted_attach = redact_pii(attachment_text, redact_emails=False)
+        combined_pii: Dict[str, int] = {}
+        for part in (redacted_body, redacted_subject, redacted_attach):
+            for k, v in part.counts.items():
+                combined_pii[k] = combined_pii.get(k, 0) + v
+        call_record["pii_redacted"] = combined_pii
+
         # --- load & render prompt ---
         try:
             system_msg, user_template = self._load_prompt()
             user_msg = self._render_prompt(
-                user_template, email_text, subject, attachments, attachment_text
+                user_template,
+                redacted_body.text,
+                redacted_subject.text,
+                attachments,
+                redacted_attach.text,
             )
         except Exception as exc:
             call_record["status"] = "failed"

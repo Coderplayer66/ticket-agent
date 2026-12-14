@@ -110,12 +110,14 @@ If you want real outbound email delivery:
 
 - `SMTP_*` or `MAILTRAP_SMTP_*`
 
-### 3. Start the backend
+### 3. Install Python dependencies and start the backend
 
 ```bash
-cd api
+python3 -m venv .venv
 source .venv/bin/activate
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+pip install -r requirements.txt
+cd api
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 ### 4. Start the frontend
@@ -242,9 +244,10 @@ This project does not assume the LLM is always right.
 
 Key safety patterns in the codebase:
 
+- sensitive PII (cards, phone numbers, national IDs, bearer tokens/keys) is redacted before external LLM extraction and reply drafting (`core/privacy/pii_redactor.py`)
 - rules remain first-class for routing
 - risky cases are routed to human review
-- reply generation uses explicit policy constraints
+- reply generation uses explicit bilingual (ZH/EN) policy constraints (`policies/reply_policy.yaml`)
 - execution goes through adapters instead of inline side effects
 - case state and events are persisted for auditability
 
