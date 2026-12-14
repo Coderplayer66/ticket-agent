@@ -229,4 +229,4 @@ def test_regenerate_reply_collapses_character_level_thinking_trace(monkeypatch):
 
     draft = reg.regenerate_reply_draft(_build_state(), "Make it clearer.")
 
-    assert draft.thinking_trace == ["分析客户问题"]
+    assert draft.thinking_trace == ["解析客户问题"]

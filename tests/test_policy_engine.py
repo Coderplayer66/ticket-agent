@@ -203,6 +203,13 @@ def test_risk_weak_identity(engine: PolicyEngine):
 def test_routing_unknown_issue_type(engine: PolicyEngine):
     fields = FakeFields(issue_type="unknown", account_id="ACC-123")
     r = engine.determine_routing(fields, "some text here that is long enough to avoid short text block")
+    assert r.path == "approval"
+    assert "无法识别" in r.reason
+
+
+def test_routing_unknown_issue_type_no_identity(engine: PolicyEngine):
+    fields = FakeFields(issue_type="unknown")
+    r = engine.determine_routing(fields, "some text here that is long enough to avoid short text block")
     assert r.path == "block"
     assert "无法识别" in r.reason
 

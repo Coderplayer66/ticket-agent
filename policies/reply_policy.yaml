@@ -13,6 +13,8 @@ rules:
       - "补偿"
       - "full refund"
       - "issue a refund"
+      - "will refund"
+      - "refund the"
       - "reimburse"
       - "compensation"
 
@@ -34,7 +36,9 @@ rules:
       - "一定会"
       - "我们会立即修复"
       - "we guarantee"
+      - "guarantee"
       - "we promise"
+      - "promise to"
       - "fix immediately"
 
   - name: legal_language

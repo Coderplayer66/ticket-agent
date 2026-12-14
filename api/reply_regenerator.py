@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 from openai import OpenAI
 
 from core.extraction.config import LLMConfig
+from core.privacy.pii_redactor import redact_pii
 from core.state.case_state import CaseState, ReplyDraft
 from kb_index import retrieve_chunks
 from reply_guard import review_reply_text
@@ -72,7 +73,7 @@ def regenerate_reply_draft(state: CaseState, operator_prompt: str = "") -> Reply
     client = OpenAI(
         api_key=cfg.api_key,
         base_url=cfg.base_url,
-        max_retries=cfg.max_retries,
+        max_retries=getattr(cfg, "max_retries", 2),
     )
     messages = [
         {
@@ -112,7 +113,7 @@ def regenerate_reply_draft(state: CaseState, operator_prompt: str = "") -> Reply
         messages=messages,
         temperature=0.35,
         max_tokens=1100,
-        timeout=cfg.reply_timeout,
+        timeout=getattr(cfg, "reply_timeout", getattr(cfg, "timeout", 30)),
         response_format={"type": "json_object"},
     )
 
@@ -125,8 +126,10 @@ def regenerate_reply_draft(state: CaseState, operator_prompt: str = "") -> Reply
 
     body = str(payload.get("body", state.reply_draft.body)).strip()
     safety = review_reply_text(body)
-    requires_human_review = bool(
-        payload.get("requires_human_review", confidence < 0.72 or not safety.safe_to_send)
+    requires_human_review = (
+        bool(payload.get("requires_human_review", False))
+        or confidence < 0.72
+        or (not safety.safe_to_send)
     )
     mode = "llm_reply" if not requires_human_review and safety.safe_to_send else "draft_for_human"
 
@@ -164,7 +167,7 @@ def _build_prompt(state: CaseState, operator_prompt: str) -> str:
         {state.original_input.subject or "（空）"}
 
         Customer email:
-        {state.original_input.email_text}
+        {redact_pii(state.original_input.email_text or "", redact_emails=True).text}
 
         Operator instruction:
         {operator_instruction}

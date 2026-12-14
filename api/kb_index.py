@@ -58,6 +58,12 @@ def _read_bitext_entries() -> List[Dict[str, Any]]:
     return entries
 
 
+_STOPWORDS = {
+    "问题", "一个", "我们", "你们", "这个", "那个", "可以", "情况", "未知",
+    "the", "and", "for", "with", "this", "that", "from", "have", "unknown", "unknown_issue", "issue",
+}
+
+
 def _tokenize(text: str) -> set[str]:
     normalized = text.lower()
     latin = re.findall(r"[a-z0-9_]{2,}", normalized)
@@ -65,7 +71,7 @@ def _tokenize(text: str) -> set[str]:
     cjk_bigrams: List[str] = []
     for block in cjk:
         cjk_bigrams.extend(block[i : i + 2] for i in range(max(len(block) - 1, 1)))
-    return set(latin + cjk + cjk_bigrams)
+    return {tok for tok in (latin + cjk + cjk_bigrams) if tok not in _STOPWORDS}
 
 
 def _chunk_text(file_name: str, text: str) -> List[KBChunk]:

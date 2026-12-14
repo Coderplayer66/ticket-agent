@@ -215,7 +215,7 @@ class CaseState(BaseModel):
 
 from collections import OrderedDict
 
-from core.storage.database import save_case_state, load_case_state, list_case_states
+from core.storage.database import init_db, save_case_state, load_case_state, list_case_states
 
 
 # LRU-bounded hot cache. SQLite is the source of truth; cache only avoids
@@ -258,3 +258,4 @@ def list_cases() -> List[dict]:
 def reset_store() -> None:
     """Test helper. Do not call in request paths."""
     _case_cache.clear()
+    init_db()
