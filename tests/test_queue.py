@@ -115,8 +115,9 @@ async def test_get_queue_health_bad(monkeypatch):
 # ── process_email_task ────────────────────────────────────────
 
 @pytest.mark.asyncio
-async def test_process_email_task_success(clear_dedup_state):
+async def test_process_email_task_success(clear_dedup_state, monkeypatch):
     """Task calls /analyze, marks processed, and optionally /execute."""
+    monkeypatch.setenv("AGENT_EXECUTION_MODE", "autonomous")
     email_hash = make_email_hash("a@b.com", "s", "2024-01-01")
 
     mock_analyze_resp = MagicMock()
