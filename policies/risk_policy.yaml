@@ -1,0 +1,76 @@
+version: "1.0"
+description: >
+  风险等级评估策略。综合 issue_type、severity、原始文本关键词等因素判定风险等级。
+
+risk_levels:
+  - name: "高"
+    description: "需要人工审批或阻塞"
+    triggers:
+      - name: refund_request
+        condition:
+          path: "extracted_fields.issue_type"
+          op: "equals"
+          value: "refund_request"
+
+      - name: risky_keywords
+        condition:
+          path: "original_text"
+          op: "contains_any"
+          values:
+            - "关闭工单"
+            - "恢复配置"
+            - "修改配置"
+            - "关掉"
+            - "关闭自动续费"
+
+      - name: high_severity
+        condition:
+          path: "extracted_fields.severity"
+          op: "in"
+          values: ["high", "critical"]
+
+      - name: missing_critical_identity
+        condition:
+          and:
+            - path: "extracted_fields.account_id"
+              op: "is_empty"
+            - path: "extracted_fields.email"
+              op: "is_empty"
+            - path: "extracted_fields.company_name"
+              op: "is_empty"
+
+  - name: "中"
+    description: "存在不确定性，建议人工确认"
+    triggers:
+      - name: weak_identity
+        condition:
+          and:
+            - path: "extracted_fields.account_id"
+              op: "is_empty"
+            - path: "extracted_fields.email"
+              op: "is_not_empty"
+
+      - name: medium_severity
+        condition:
+          path: "extracted_fields.severity"
+          op: "equals"
+          value: "medium"
+
+  - name: "低"
+    description: "信息完整、无风险信号"
+    triggers:
+      - name: safe
+        condition:
+          and:
+            - path: "extracted_fields.account_id"
+              op: "is_not_empty"
+            - path: "extracted_fields.issue_type"
+              op: "not_equals"
+              value: "unknown"
+            - path: "extracted_fields.severity"
+              op: "not_in"
+              values: ["high", "critical"]
+
+# 冲突处理：取最高风险等级
+tie_breaker: "highest"
+default_level: "低"

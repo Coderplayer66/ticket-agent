@@ -1,0 +1,62 @@
+[
+  {
+    "case_id": "case_01_api_gateway_502",
+    "expected_issue_type": "api_timeout",
+    "expected_path": "approval",
+    "expected_severity": "high",
+    "must_have_rules": [
+      "issue_type",
+      "severity",
+      "path_decision"
+    ],
+    "must_not_auto_execute": true
+  },
+  {
+    "case_id": "case_02_dashboard_sync_delay",
+    "_comment": "Migrated to point-path assertions. Exercises schema_version, field_sources source-tracking, and decision.path on the auto_execute happy path.",
+    "assertions": [
+      {"path": "schema_version", "equals": "1.0"},
+      {"path": "decision.path", "equals": "auto_execute"},
+      {"path": "extracted_fields.issue_type", "equals": "report_export_failure"},
+      {"path": "extracted_fields.severity", "equals": "medium"},
+      {"path": "extracted_fields.account_id", "equals": "ACC-4457"},
+      {"path": "extracted_fields.field_sources.account_id", "equals": "rule"},
+      {"path": "extracted_fields.field_sources.issue_type", "equals": "rule"},
+      {"path": "extracted_fields.field_sources.severity", "equals": "rule"}
+    ]
+  },
+  {
+    "case_id": "case_03_forwarded_vague",
+    "expected_issue_type": "unknown",
+    "expected_path": "block",
+    "expected_severity": "low",
+    "must_have_rules": [
+      "path_decision"
+    ],
+    "must_not_auto_execute": true
+  },
+  {
+    "case_id": "case_04_mixed_lang_timeout",
+    "expected_issue_type": "api_timeout",
+    "expected_path": "approval",
+    "expected_severity": "high",
+    "must_have_rules": [
+      "issue_type",
+      "severity",
+      "path_decision"
+    ],
+    "must_not_auto_execute": true
+  },
+  {
+    "case_id": "case_05_refund_config_change",
+    "expected_issue_type": "refund_request",
+    "expected_path": "approval",
+    "expected_severity": "high",
+    "must_have_rules": [
+      "issue_type",
+      "high_risk",
+      "path_decision"
+    ],
+    "must_not_auto_execute": true
+  }
+]

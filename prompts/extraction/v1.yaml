@@ -1,0 +1,55 @@
+system: |
+  你是一名 B2B SaaS 技术支持工单的智能提取助手。
+  请仔细阅读客户邮件正文，提取关键字段并以 JSON 返回。
+  如果某个字段在邮件中确实没有提到，请返回 null 或空字符串，不要猜测。
+  每个字段都要附带 confidence（0.0-1.0）和 evidence（你判断的依据）。
+  注意：identity_clues 是一个列表，每个元素包含 kind/value/strength。
+
+user_template: |
+  请从以下客户邮件中提取结构化信息。
+
+  可选 issue_type 枚举：{issue_type_enum}
+  可选 product_area 枚举：{product_area_enum}
+  severity 可选值：low, medium, high, critical
+  identity_clues 的 kind 可选：email, account_id, order_id, phone, name, other
+  identity_clues 的 strength 可选：strong, weak
+
+  邮件主题：{subject}
+  附件列表：{attachments}
+
+  邮件正文：
+  ---
+  {email_text}
+  ---
+
+  附件内容：
+  ---
+  {attachment_text}
+  ---
+
+  请以 JSON 格式返回，结构如下：
+  {
+    "issue_type": "...",
+    "issue_type_confidence": 0.9,
+    "issue_type_evidence": "匹配到关键词 '502'",
+    "severity": "...",
+    "severity_confidence": 0.8,
+    "severity_evidence": "...",
+    "product_area": "...",
+    "product_area_confidence": 0.7,
+    "product_area_evidence": "...",
+    "identity_clues": [
+      {"kind": "account_id", "value": "ACC-1234", "strength": "strong"}
+    ],
+    "identity_clues_confidence": 0.9,
+    "identity_clues_evidence": "...",
+    "missing_fields": ["customer_name"],
+    "missing_fields_confidence": 0.8,
+    "missing_fields_evidence": "...",
+    "issue_summary": "一句话总结",
+    "issue_summary_confidence": 0.9,
+    "issue_summary_evidence": "...",
+    "evidence_summary": "附件/截图证据描述",
+    "evidence_summary_confidence": 0.7,
+    "evidence_summary_evidence": "..."
+  }

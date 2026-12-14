@@ -1,0 +1,74 @@
+version: "1.0"
+description: >
+  定义哪些场景必须人工审批、哪些可以自动执行。
+  与 routing_policy 配合使用：若 routing 结果为 approval，则本策略给出更详细的审批要求。
+
+# 触发审批的条件列表（任一命中即进入 approval 路径）
+triggers:
+  - name: refund_or_billing_dispute
+    description: "涉及退款/扣费争议"
+    condition:
+      and:
+        - path: "extracted_fields.issue_type"
+          op: "equals"
+          value: "refund_request"
+    required_reviewers: ["财务主管", "客户成功经理"]
+    reason_template: "检测到退款意图，涉及资金流出，需财务主管确认"
+
+  - name: config_change_keywords
+    description: "文本中包含高风险动作关键词"
+    condition:
+      path: "original_text"
+      op: "contains_any"
+      values:
+        - "关闭工单"
+        - "恢复配置"
+        - "修改配置"
+        - "关掉"
+        - "关闭自动续费"
+    required_reviewers: ["客户成功经理"]
+    reason_template: "检测到高风险关键词，需客户成功经理确认影响范围"
+
+  - name: high_severity
+    description: "严重等级为高"
+    condition:
+      path: "extracted_fields.severity"
+      op: "equals"
+      value: "high"
+    required_reviewers: ["值班主管"]
+    reason_template: "severity=high，生产环境可能受影响，需值班主管审批"
+
+  - name: weak_identity
+    description: "缺少 account_id 但存在弱身份线索"
+    condition:
+      and:
+        - path: "extracted_fields.account_id"
+          op: "is_empty"
+        - path: "extracted_fields.email"
+          op: "is_not_empty"
+    required_reviewers: ["客户成功经理"]
+    reason_template: "缺少 account_id，但发现弱身份线索（邮箱 {email}），需人工核实"
+
+# 可自动执行的条件（仅在 routing=auto_execute 时参考）
+auto_execute_conditions:
+  - name: safe_to_execute
+    description: "信息完整、风险低、动作安全"
+    condition:
+      and:
+        - path: "extracted_fields.account_id"
+          op: "is_not_empty"
+        - path: "extracted_fields.issue_type"
+          op: "not_equals"
+          value: "unknown"
+        - path: "original_text_length"
+          op: ">="
+          value: 20
+
+# 审批链路建议（供前端/UI展示）
+approval_chains:
+  financial:
+    steps: ["工程师", "财务主管", "法务（如涉及合同）"]
+  config:
+    steps: ["工程师", "CSM负责人", "客户确认"]
+  reply:
+    steps: ["工程师", "主管", "法务（如涉及赔偿）"]

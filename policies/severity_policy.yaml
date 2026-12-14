@@ -1,0 +1,102 @@
+version: "1.0"
+description: >
+  严重等级判定策略。根据原始文本内容判定 severity。
+  同时命中多个等级时取最高；无匹配时默认 low。
+
+levels:
+  - name: high
+    description: "P0-紧急 / P1-高"
+    keywords:
+      - "影响订单"
+      - "无法使用"
+      - "全部用户"
+      - "系统不可用"
+      - "urgent"
+      - "紧急"
+      - "p0"
+      - "critical"
+      - "timeout"
+      - "504"
+      - "gateway timeout"
+      - "502"
+      - "office waiting"
+      - "团队等待"
+      - "合伙人"
+      - "cfo"
+    condition:
+      path: "original_text"
+      op: "contains_any"
+      values:
+        - "影响订单"
+        - "无法使用"
+        - "全部用户"
+        - "系统不可用"
+        - "urgent"
+        - "紧急"
+        - "p0"
+        - "critical"
+        - "timeout"
+        - "504"
+        - "gateway timeout"
+        - "502"
+        - "office waiting"
+        - "团队等待"
+        - "合伙人"
+        - "cfo"
+        - "all users"
+        - "entire team"
+        - "200+"
+        - "escalate"
+        - "数据丢失"
+        - "data loss"
+        - "生产数据"
+        - "production"
+        - "瘫痪"
+        - "损失"
+        - "loss"
+        - "立即"
+        - "immediately"
+        - "none of our"
+        - "everyone"
+
+  - name: medium
+    description: "P2-中"
+    keywords:
+      - "持续两小时"
+      - "多人受影响"
+      - "部分用户"
+      - "medium"
+      - "p1"
+      - "重要功能"
+      - "周一上午"
+      - "周报"
+    condition:
+      path: "original_text"
+      op: "contains_any"
+      values:
+        - "持续两小时"
+        - "多人受影响"
+        - "部分用户"
+        - "medium"
+        - "p1"
+        - "重要功能"
+        - "周一上午"
+        - "周报"
+
+  - name: low
+    description: "P3-低（默认）"
+    keywords: []
+    condition:
+      path: "original_text"
+      op: "always"
+    default: true
+
+# 冲突处理策略
+tie_breaker: "highest"
+default_level: "low"
+
+# 严重等级映射到风险分值（供 risk_policy 参考）
+score_map:
+  high: 3
+  medium: 2
+  low: 1

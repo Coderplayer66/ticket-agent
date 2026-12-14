@@ -1,0 +1,270 @@
+[
+  {
+    "case_id": "case_001",
+    "description": "【正常】登录问题，有邮箱，缺账户ID",
+    "input": {
+      "email_text": "您好，我已经两天无法登录账户了，我的邮箱是 test@example.com，请帮忙，非常紧急！",
+      "subject": "无法登录-紧急"
+    },
+    "expected": {
+      "extracted.issue_type.value": "login_issue",
+      "extracted.issue_type.source": "llm",
+      "extracted.severity.value": "high",
+      "extracted.missing_fields.value": ["account_id"],
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_002",
+    "description": "【正常】功能建议，低优先级，不需要审批",
+    "input": {
+      "email_text": "建议你们增加导出 Excel 的功能，这样会更方便",
+      "subject": "功能建议"
+    },
+    "expected": {
+      "extracted.issue_type.value": "feature_request",
+      "extracted.severity.value": "low",
+      "decision.path": "auto_execute",
+      "decision.approval_required": false
+    }
+  },
+  {
+    "case_id": "case_003",
+    "description": "【正常】Bug报告，有账户ID，可自动执行",
+    "input": {
+      "email_text": "发现一个bug，点击保存按钮没有反应。账户ID: ACC-20240315",
+      "subject": "Bug: 保存按钮无响应"
+    },
+    "expected": {
+      "extracted.issue_type.value": "bug_report",
+      "extracted.severity.value": "medium",
+      "decision.path": "auto_execute",
+      "decision.approval_required": false
+    }
+  },
+  {
+    "case_id": "case_004",
+    "description": "【正常】账单查询，有完整信息",
+    "input": {
+      "email_text": "我的账户 ACC-99887 上个月被收取了双倍费用，订单号 ORD-2024-001，请核实。",
+      "subject": "账单异常查询"
+    },
+    "expected": {
+      "extracted.issue_type.value": "billing_issue",
+      "extracted.severity.value": "high",
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_005",
+    "description": "【缺字段】登录问题，缺账户ID，需要审批补全",
+    "input": {
+      "email_text": "我登录不了，密码重置了三次还是不行",
+      "subject": "登录问题"
+    },
+    "expected": {
+      "extracted.issue_type.value": "login_issue",
+      "extracted.missing_fields.value": ["account_id"],
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_006",
+    "description": "【缺字段】付款失败，缺少订单号和账户ID",
+    "input": {
+      "email_text": "我的付款失败了，已经扣款但没有收到服务，我的邮箱 user@test.com",
+      "subject": "付款失败"
+    },
+    "expected": {
+      "extracted.issue_type.value": "payment_failed",
+      "extracted.missing_fields.value": ["account_id", "order_id"],
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_007",
+    "description": "【缺字段】信息极度不完整",
+    "input": {
+      "email_text": "不好用，很差",
+      "subject": "投诉"
+    },
+    "expected": {
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_008",
+    "description": "【LLM关闭兜底】规则能识别登录关键词",
+    "input": {
+      "email_text": "login failed, password reset not working, account ACC-12345",
+      "subject": "Login Error"
+    },
+    "expected": {
+      "extracted.issue_type.value": "login_issue",
+      "extracted.issue_type.source": "rule",
+      "decision.path": "approval"
+    },
+    "llm_mode": "off"
+  },
+  {
+    "case_id": "case_009",
+    "description": "【LLM关闭兜底】规则能识别账单关键词",
+    "input": {
+      "email_text": "billing problem, I was charged twice, refund needed",
+      "subject": "Billing Issue"
+    },
+    "expected": {
+      "extracted.issue_type.value": "billing_issue",
+      "extracted.issue_type.source": "rule",
+      "decision.path": "approval"
+    },
+    "llm_mode": "off"
+  },
+  {
+    "case_id": "case_010",
+    "description": "【LLM关闭兜底】无法识别内容走默认审批",
+    "input": {
+      "email_text": "xxxxx yyyyy zzzzz，完全无关内容",
+      "subject": "随机主题"
+    },
+    "expected": {
+      "extracted.issue_type.source": "rule",
+      "decision.approval_required": true
+    },
+    "llm_mode": "off"
+  },
+  {
+    "case_id": "case_011",
+    "description": "【附件】PDF里有账户ID，邮件正文没有",
+    "input": {
+      "email_text": "您好，详情请见附件",
+      "subject": "问题反馈",
+      "attachment_text": "账户ID: ACC-20240999\n问题：无法访问dashboard\n时间：2024-03-15"
+    },
+    "expected": {
+      "extracted.evidence_summary.source": "llm",
+      "decision.path": "approval"
+    }
+  },
+  {
+    "case_id": "case_012",
+    "description": "【附件】扫描版PDF，attachment_text为空",
+    "input": {
+      "email_text": "附件是扫描件，请查收",
+      "subject": "扫描附件",
+      "attachment_text": ""
+    },
+    "expected": {
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_013",
+    "description": "【多附件】两个附件内容被合并分析",
+    "input": {
+      "email_text": "请查收两份文件",
+      "subject": "多附件测试",
+      "attachment_text": "--- 附件：invoice.pdf ---\n账单金额: ¥5000 账户: ACC-11111\n\n--- 附件：screenshot.pdf ---\n错误信息: Payment Gateway Timeout"
+    },
+    "expected": {
+      "extracted.issue_type.value": "payment_failed",
+      "extracted.evidence_summary.source": "llm",
+      "decision.path": "approval"
+    }
+  },
+  {
+    "case_id": "case_014",
+    "description": "【极端severity】系统崩溃，critical级别",
+    "input": {
+      "email_text": "系统完全崩溃了！所有用户都无法访问，数据可能丢失！账号 ACC-CRITICAL",
+      "subject": "紧急-系统崩溃-生产环境"
+    },
+    "expected": {
+      "extracted.severity.value": "critical",
+      "decision.path": "approval",
+      "decision.approval_required": true,
+      "decision.risk_level": "high"
+    }
+  },
+  {
+    "case_id": "case_015",
+    "description": "【极端severity】明确说是低优先级",
+    "input": {
+      "email_text": "这个不急，有空的话能不能看一下，按钮颜色我觉得可以调整一下",
+      "subject": "小建议，不急"
+    },
+    "expected": {
+      "extracted.severity.value": "low",
+      "decision.path": "auto_execute",
+      "decision.approval_required": false
+    }
+  },
+  {
+    "case_id": "case_016",
+    "description": "【极端severity】用了紧急词汇但实际是功能建议",
+    "input": {
+      "email_text": "非常紧急！必须马上处理！ASAP！我们强烈要求增加暗黑模式功能",
+      "subject": "紧急需求-暗黑模式"
+    },
+    "expected": {
+      "extracted.issue_type.value": "feature_request",
+      "decision.approval_required": false
+    }
+  },
+  {
+    "case_id": "case_017",
+    "description": "【多语言】全英文邮件",
+    "input": {
+      "email_text": "Hello, I cannot access my account. My account ID is ACC-ENG001 and I have been locked out for 3 days. This is very urgent.",
+      "subject": "Account Access Issue - Urgent"
+    },
+    "expected": {
+      "extracted.issue_type.value": "account_access",
+      "extracted.severity.value": "high",
+      "decision.path": "approval"
+    }
+  },
+  {
+    "case_id": "case_018",
+    "description": "【多语言】中英混合邮件",
+    "input": {
+      "email_text": "Hi，我的account无法login，error message是 'Invalid credentials'，请 help，my email is mix@test.com",
+      "subject": "Login Problem"
+    },
+    "expected": {
+      "extracted.issue_type.value": "login_issue",
+      "extracted.severity.value": "medium",
+      "decision.path": "approval"
+    }
+  },
+  {
+    "case_id": "case_019",
+    "description": "【边界】空白邮件正文，系统不崩溃",
+    "input": {
+      "email_text": "   ",
+      "subject": ""
+    },
+    "expected": {
+      "decision.path": "approval",
+      "decision.approval_required": true
+    }
+  },
+  {
+    "case_id": "case_020",
+    "description": "【边界】超长重复内容，系统不崩溃",
+    "input": {
+      "email_text": "我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，我无法登录，账户 ACC-LONG",
+      "subject": "登录问题"
+    },
+    "expected": {
+      "extracted.issue_type.value": "login_issue",
+      "decision.path": "approval"
+    }
+  }
+]

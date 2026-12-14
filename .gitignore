@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+api/.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+web/.DS_Store
+
+# SQLite database files
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/runtime_settings.json
+
+# Processed emails dedup file
+data/processed_emails.json
+
+# Environment variables — NEVER commit secrets
+.env
+.env.local
+.env.*.local
+
+# Encrypted token storage
+data/tokens/
+
+# Gmail OAuth credentials
+credentials.json
+
+# Frontend build artifacts
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+
+# Test and cache artifacts
+.pytest_cache/
+api/.pytest_cache/
+tests/__pycache__/
+api/__pycache__/
+core/**/__pycache__/
+eval/__pycache__/
+
+# Evaluation outputs
+eval/results/
+eval/report.md

@@ -1,0 +1,155 @@
+version: "1.0"
+description: >
+  路径决策策略。根据提取后的字段和原始文本，决定工单走 auto_execute / approval / block 哪条路径。
+  优先级：block > approval > auto_execute。先检查 block 条件，再检查 approval，最后才允许 auto_execute。
+
+paths:
+  auto_execute:
+    description: "信息完整、风险低、动作安全，Agent 可直接执行后续动作"
+    recommended_action: "create_ticket + notify_team"
+    risk_level: "低"
+    reason_template: "进入 auto_execute 路径：信息完整、无高风险意图，允许自动执行"
+
+  approval:
+    description: "存在业务风险或高风险动作，需提交人工审批"
+    recommended_action: "review_and_confirm"
+    risk_level: "高"
+    reason_template: "进入 approval 路径：{trigger_reason}，需人工审批"
+
+  block:
+    description: "关键信息不足或无法安全判断，系统必须停止并请求补充信息"
+    recommended_action: "request_more_info"
+    risk_level: "中"
+    reason_template: "进入 block 路径：{block_reason}"
+
+# block 条件（满足任一即 block，不再检查后续）
+# 注意：unknown_issue_type 只在同时缺少身份信息时才 block；有身份线索的 unknown 走 approval。
+block_rules:
+  - name: unknown_no_identity
+    description: "无法识别问题类型且缺少所有身份线索"
+    condition:
+      and:
+        - path: "extracted_fields.issue_type"
+          op: "equals"
+          value: "unknown"
+        - path: "extracted_fields.account_id"
+          op: "is_empty"
+        - path: "extracted_fields.email"
+          op: "is_empty"
+        - path: "extracted_fields.company_name"
+          op: "is_empty"
+        - path: "extracted_fields.plan"
+          op: "is_empty"
+    reason: "issue_type 无法识别且无任何身份线索，无法处理"
+
+  - name: text_too_short
+    description: "邮件内容过短"
+    condition:
+      path: "original_text_length"
+      op: "<"
+      value: 20
+    reason: "邮件内容过短，无法安全判断"
+
+  - name: missing_account_id_no_identity
+    description: "缺少 account_id 且无其他身份线索"
+    condition:
+      and:
+        - path: "extracted_fields.account_id"
+          op: "is_empty"
+        - path: "extracted_fields.email"
+          op: "is_empty"
+        - path: "extracted_fields.company_name"
+          op: "is_empty"
+        - path: "extracted_fields.plan"
+          op: "is_empty"
+    reason: "缺少 account_id 且无其他身份线索，无法定位客户"
+
+# approval 条件（满足任一即 approval，不再检查 auto_execute）
+approval_rules:
+  - name: unknown_issue_with_identity
+    description: "无法识别问题类型但有身份信息，需人工研判"
+    condition:
+      and:
+        - path: "extracted_fields.issue_type"
+          op: "equals"
+          value: "unknown"
+        - path: "extracted_fields.account_id"
+          op: "is_not_empty"
+    reason: "issue_type 无法识别，但有 account_id，需人工研判后决定处理路径"
+
+  - name: unknown_issue_with_email
+    description: "无法识别问题类型但有邮箱身份"
+    condition:
+      and:
+        - path: "extracted_fields.issue_type"
+          op: "equals"
+          value: "unknown"
+        - path: "extracted_fields.email"
+          op: "is_not_empty"
+    reason: "issue_type 无法识别，但有邮箱身份线索，需人工研判"
+
+  - name: refund_request
+    description: "涉及退款/计费争议"
+    condition:
+      path: "extracted_fields.issue_type"
+      op: "equals"
+      value: "refund_request"
+    reason: "检测到退款或计费争议意图，涉及资金，需人工审批"
+
+  - name: risky_keywords
+    description: "文本含高风险动作关键词"
+    condition:
+      path: "original_text"
+      op: "contains_any"
+      values:
+        - "关闭工单"
+        - "恢复配置"
+        - "修改配置"
+        - "关掉"
+        - "关闭自动续费"
+        - "删除数据"
+        - "关闭账户"
+        - "停止使用"
+        - "cancel"
+        - "close account"
+        - "delete data"
+    reason: "检测到高风险动作关键词"
+
+  - name: high_severity
+    description: "严重影响"
+    condition:
+      path: "extracted_fields.severity"
+      op: "in"
+      values: ["high", "critical", "p0"]
+    reason: "severity=high，生产环境可能受影响"
+
+  - name: weak_identity_email
+    description: "缺少 account_id 但存在邮箱身份线索"
+    condition:
+      and:
+        - path: "extracted_fields.account_id"
+          op: "is_empty"
+        - path: "extracted_fields.email"
+          op: "is_not_empty"
+    reason: "缺少 account_id，但发现弱身份线索，需人工核实"
+
+  - name: weak_identity_plan
+    description: "缺少 account_id 但有套餐信息"
+    condition:
+      and:
+        - path: "extracted_fields.account_id"
+          op: "is_empty"
+        - path: "extracted_fields.plan"
+          op: "is_not_empty"
+    reason: "缺少 account_id，但有套餐信息作为身份线索，需人工核实"
+
+  - name: has_unreadable_attachment
+    description: "附件含图片或不可读文件，内容未能自动提取"
+    condition:
+      path: "extracted_fields.has_unreadable_attachment"
+      op: "equals"
+      value: true
+    reason: "邮件包含图片或不可读附件，系统无法自动解析内容，需人工查看附件后决策"
+
+# auto_execute 默认条件（前面都未命中时）
+default_path: auto_execute

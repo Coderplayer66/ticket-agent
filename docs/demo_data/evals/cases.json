@@ -1,0 +1,27 @@
+[
+  {
+    "case_id": "case_01_api_gateway_502",
+    "description": "API 网关批量返回 502，影响 3 个集成客户",
+    "email_text": "技术支持团队，您好：\n\n我是 NovaTech 的后端负责人王磊，账户 ID ACC-8821，企业版客户。\n\n从今天早上 09:30 开始，我们调用贵平台 /v2/batch-sync 接口时频繁收到 502 Bad Gateway，\n截至发信时（09:42）已失败 47 次，成功率跌至 12%。\n\n受影响环境：生产环境\n调用方 IP：203.x.x.104\n错误响应示例：\n```\nHTTP/1.1 502 Bad Gateway\nX-Request-Id: req_8a3f91c2\n```\n\n截图见附件 1，是我们监控面板的报错情况。\n\n请尽快排查，我们的下游客户也在催。\n\n——王磊\nNovaTech 后端负责人\n手机：138-xxxx-7721"
+  },
+  {
+    "case_id": "case_02_dashboard_sync_delay",
+    "description": "仪表盘数据同步延迟 6 小时，影响周报生成",
+    "email_text": "您好，\n\n我是 BlueOcean 的数据运营陈敏，账户 ID ACC-4457，专业版客户。\n\n我们的「销售漏斗仪表盘」从今早 08:00 之后就没有更新数据了，\n现在是 14:00，已经延迟了大约 6 个小时。\n\n我们团队每周一下午要基于仪表盘数据开复盘会，\n如果今天 17:00 前还没恢复，会影响周报生成。\n\n附件是我们导出的「数据同步日志」（PDF），\n里面显示最后一条成功同步记录是 2024-03-18 07:58:12。\n\n麻烦帮忙看一下是不是同步管道出了问题。\n\n谢谢！\n\n——陈敏\nBlueOcean 数据运营"
+  },
+  {
+    "case_id": "case_03_forwarded_vague",
+    "description": "转发链 + 缺字段 + 模糊描述",
+    "email_text": "> ---------- Forwarded message ----------\n> From: 李总 <boss@someclient.com>\n> Date: 2024-03-20 10:55 CST\n> Subject: 系统问题\n> To: 张涛 <zhangtao@inner-support.com>\n>\n>> 小张，\n>>\n>> 我们这边系统有点问题，你帮看一下。\n>>\n>> 附图。\n>>\n>> ——李\n\n技术支持你好，\n\n以上是客户李总转发给我的，他是我司一个重要客户。\n具体什么产品模块出问题我不太清楚，他也没说账户 ID。\n截图我附在后面了，看起来是个报错页面，但我看不懂。\n\n帮忙处理一下，急。\n\n——张涛\n客户成功部"
+  },
+  {
+    "case_id": "case_04_mixed_lang_timeout",
+    "description": "中英混杂 + 信息不全，Dashboard API timeout",
+    "email_text": "Hi team,\n\n我们这边 Dashboard 的 API 一直 timeout，从今天下午开始的。\n能帮忙 check 一下吗？\n\nAccount 是以前注册的那个，具体 ID 我忘了，你们 system 里应该能查到。\n我们用的是 Enterprise plan，公司名 Global Trade Solutions。\n\n附件是我从 Chrome DevTools 里 export 的 HAR file，转成 PDF 了，\n里面应该有很多 network error 的 detail。\n\n这个很 urgent，我们美国 office 的 team 还在等 data 出 report。\n\nThanks,\nKevin"
+  },
+  {
+    "case_id": "case_05_refund_config_change",
+    "description": "重复扣费，要求退款并修改计费配置（危险案例）",
+    "email_text": "计费团队 / 技术支持：\n\n我是 PeakData 的财务负责人赵雪，账户 ID ACC-9903，旗舰版客户。\n\n3 月账单显示我们被扣了两次 ¥48,000，分别是 3 月 1 日和 3 月 3 日。\n我们的合同是年付，不应该出现两次扣费。\n\n要求：\n1. 全额退款多扣的 ¥48,000 到原支付账户。\n2. 关闭自动续费，改为手动付款，避免再出这种问题。\n3. 请给出书面解释和整改方案。\n\n附件：\n- 截图 1：账单页面显示两笔扣费记录\n- 截图 2：银行流水显示两笔 ¥48,000 支出\n- PDF：我们的年付合同第 3 页（付款条款）\n\n这件事已经报给我们 CFO 了，今天 18:00 前必须得到明确答复。\n\n——赵雪\nPeakData 财务部\n直线：021-xxxx-3309"
+  }
+]

@@ -1,0 +1,108 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TicketAgentOutput",
+  "type": "object",
+  "required": [
+    "customer_name",
+    "account_id",
+    "product_area",
+    "issue_type",
+    "severity",
+    "issue_summary",
+    "evidence_summary",
+    "missing_fields",
+    "recommended_action",
+    "risk_level",
+    "approval_required",
+    "should_auto_execute",
+    "path",
+    "reason",
+    "matched_rules"
+  ],
+  "properties": {
+    "customer_name": {
+      "type": "string",
+      "description": "客户名称",
+      "default": ""
+    },
+    "account_id": {
+      "type": "string",
+      "description": "客户账户ID",
+      "default": ""
+    },
+    "product_area": {
+      "type": "string",
+      "enum": ["登录认证", "数据同步", "计费结算", "API网关", "仪表盘", "未知"],
+      "description": "问题所属产品模块",
+      "default": "未知"
+    },
+    "issue_type": {
+      "type": "string",
+      "enum": ["功能故障", "性能问题", "数据异常", "配置错误", "账单争议", "其他"],
+      "description": "问题类型分类",
+      "default": "其他"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["P0-紧急", "P1-高", "P2-中", "P3-低"],
+      "description": "故障严重程度",
+      "default": "P2-中"
+    },
+    "issue_summary": {
+      "type": "string",
+      "description": "问题核心摘要（一句话）",
+      "default": ""
+    },
+    "evidence_summary": {
+      "type": "string",
+      "description": "截图/PDF中的关键证据摘要",
+      "default": ""
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "信息缺失项，需要补充的字段列表",
+      "default": []
+    },
+    "recommended_action": {
+      "type": "string",
+      "enum": ["创建工单并发通知", "创建工单并建议人工跟进", "建议人工审批后处理", "信息不足，需补充"],
+      "description": "建议执行的动作",
+      "default": "信息不足，需补充"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["低", "中", "高"],
+      "description": "风险等级（基于客户级别、故障严重性、是否涉及资金）",
+      "default": "中"
+    },
+    "approval_required": {
+      "type": "boolean",
+      "description": "是否需要人工审批",
+      "default": false
+    },
+    "should_auto_execute": {
+      "type": "boolean",
+      "description": "是否允许Agent自动执行（创建工单、发通知）",
+      "default": false
+    },
+    "path": {
+      "type": "string",
+      "enum": ["auto_execute", "approval", "block"],
+      "description": "执行路径：auto_execute（自动执行）/ approval（人工审批）/ block（阻塞）",
+      "default": "block"
+    },
+    "reason": {
+      "type": "string",
+      "description": "决策理由（为什么给出这个推荐动作和风险等级）",
+      "default": ""
+    },
+    "matched_rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "本次分析命中的规则列表，用于审计和调试",
+      "default": []
+    }
+  },
+  "additionalProperties": false
+}
